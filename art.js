@@ -171,7 +171,24 @@ const WEAR = {
   hartjes: (g, x, y) => { R(g, '#8f1f4a', x + 1, y + 6, 11, 1); for (const k of [2, 8]) { R(g, '#ff4f8b', x + k, y + 5, 2, 3); R(g, '#ff4f8b', x + k + 3, y + 5, 2, 3); R(g, '#ff4f8b', x + k, y + 6, 5, 2); R(g, '#ff4f8b', x + k + 1, y + 8, 3, 1); R(g, '#ff4f8b', x + k + 2, y + 9, 1, 1); R(g, '#ffd0e0', x + k, y + 5, 1, 1); } },
   bloem: (g, x, y) => { for (const [c, r] of [['#a83a6a', 4], ['#ff8fb8', 3], ['#ffc4da', 1]]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .39; E(g, c, x + 5.5 + 9 * Math.cos(a), y + 6 + 8.5 * Math.sin(a), r, r); } E(g, EYE, x + 5.5, y + 6, 7, 7); },
   strik: (g, x, y) => { const v = y + 13; R(g, INK, x - 1, v - 2, 11, 6); R(g, '#e5484d', x, v - 1, 3, 4); R(g, '#e5484d', x + 6, v - 1, 3, 4); R(g, '#b3262d', x + 3, v, 3, 2); R(g, '#ffb0a8', x, v - 1, 1, 1); R(g, '#ffb0a8', x + 6, v - 1, 1, 1); },
+  cape: (g, x, y, t = 0) => { for (let i = 0; i < 20; i++) { const v = y + 8 + Math.sin(t * 9 - i / 2.5) * i / 9 + (i < 3 ? 2 - i : 0), h = 5 + i * .35; R(g, INK, x + 3 - i, v - 1, 1, h + 2); R(g, i % 5 === 4 ? '#b3262d' : '#e5484d', x + 3 - i, v, 1, h); R(g, '#ff8a8a', x + 3 - i, v, 1, 1); } R(g, INK, x - 17, y + 8 + Math.sin(t * 9 - 8) * 2.2, 1, 12); R(g, EYE, x + 3, y + 11, 3, 3); R(g, '#fff0b0', x + 3, y + 11, 1, 1); },
   // things to ride: here x,y is the top left of the whole 48x48 cat, feet on y + 47
   skateboard: (g, x, y, t) => { R(g, INK, x + 5, y + 40, 38, 4); R(g, INK, x + 3, y + 38, 4, 4); R(g, INK, x + 41, y + 38, 4, 4); R(g, '#2fb8a0', x + 6, y + 41, 36, 1); R(g, '#e5484d', x + 6, y + 42, 36, 1); R(g, '#2fb8a0', x + 4, y + 39, 2, 2); R(g, '#2fb8a0', x + 42, y + 39, 2, 2); for (const k of [13, 34]) { E(g, INK, x + k, y + 45, 2, 2); E(g, EYE, x + k, y + 45, 1, 1); R(g, '#fff', x + k + Math.round(Math.cos(t * 14)), y + 45 + Math.round(Math.sin(t * 14)), 1, 1); } },
   doos: (g, x, y) => { R(g, '#5a3a1c', x + 7, y + 34, 33, 14); R(g, '#c8935a', x + 8, y + 35, 31, 12); R(g, '#dcae78', x + 8, y + 35, 31, 2); R(g, '#a87542', x + 8, y + 45, 31, 2); R(g, '#5a3a1c', x + 3, y + 33, 6, 5); R(g, '#dcae78', x + 4, y + 34, 5, 3); R(g, '#5a3a1c', x + 38, y + 33, 6, 5); R(g, '#dcae78', x + 38, y + 34, 5, 3); R(g, '#ead2a4', x + 21, y + 35, 5, 12); E(g, '#5a3a1c', x + 14, y + 42, 1, 1); for (const k of [12, 14, 16]) R(g, '#5a3a1c', x + k, y + 39, 1, 1); }
 };
+
+/* ---------- things to throw: 15x15, centre at 7,7 ---------- */
+const wool = (a, b) => g => { E(g, a, 7, 7, 4, 4); L(g, b, 4, 6, 9, 4); L(g, b, 5, 9, 10, 6); L(g, b, 7, 11, 11, 8); };
+const ARMS = {
+  wol: wool('#e5484d', NOSE), goud: wool('#f6c945', '#fff'),
+  klomp: g => { R(g, '#f6c945', 1, 4, 5, 6); R(g, INK, 2, 4, 4, 2); R(g, '#f6c945', 6, 5, 3, 5); R(g, '#f6c945', 9, 6, 4, 4); R(g, '#f6c945', 12, 4, 2, 4); R(g, '#d98a1f', 1, 9, 12, 2); R(g, '#fff0b0', 6, 5, 2, 1); R(g, '#e5484d', 8, 7, 2, 1); },
+  stroopwafel: g => { E(g, '#b9642c', 7, 7, 6, 6); E(g, '#e3a254', 7, 7, 5, 5); for (const k of [4, 7, 10]) { L(g, '#b9642c', k, 3, k, 11); L(g, '#b9642c', 3, k, 11, k); } R(g, '#fbd08a', 5, 5, 2, 1); },
+  tulp: g => { R(g, '#4d9a3e', 7, 7, 1, 7); L(g, '#4d9a3e', 4, 10, 6, 12); L(g, '#4d9a3e', 10, 9, 8, 11); R(g, '#e5484d', 4, 2, 7, 5); R(g, '#e5484d', 5, 7, 5, 1); g.clearRect(5, 2, 1, 1); g.clearRect(9, 2, 1, 1); R(g, '#ff8a8a', 5, 3, 1, 3); R(g, '#b3262d', 9, 3, 1, 4); },
+  kaas: g => { E(g, '#d6382f', 7, 8, 5, 5); R(g, '#ff8a8a', 4, 5, 2, 2); for (let i = 0; i < 5; i++) R(g, '#ffd75e', 7 + i, 5 + i, 5 - i, 1); R(g, '#d98a1f', 9, 6, 1, 1); L(g, '#8a5a2b', 7, 3, 9, 1); R(g, '#f6c945', 10, 1, 2, 2); },
+  laser: g => { R(g, '#565f73', 1, 6, 10, 4); R(g, '#b8c2cf', 1, 6, 10, 1); R(g, '#e5484d', 5, 7, 2, 1); R(g, '#8d8a99', 11, 7, 1, 2); R(g, '#ff5a5a', 13, 7, 1, 2); }
+};
+for (const k in ARMS) { const c = mk(15, 15); ARMS[k](c.getContext('2d')); ARMS[k] = outline(c); }
+
+/* ---------- letter tiles for the ending ---------- */
+const GLYPH = { A: '757555', B: '656556', D: '655556', E: '746447', K: '556655', L: '444447', M: '577555', N: '757555', O: '755557', R: '756655', T: '722222', W: '555775' };
+const TILES = Object.keys(GLYPH).map((k, i) => { const c = mk(9, 10), g = c.getContext('2d'); R(g, INK, 0, 0, 9, 10); R(g, ['#f6c945', '#ff8fb8', '#8fd0f0', '#a8e08a', PAW][i % 5], 1, 1, 7, 8); R(g, '#fff', 1, 1, 7, 1); [...GLYPH[k]].forEach((d, y) => { for (let b = 0; b < 3; b++) if (+d >> (2 - b) & 1) R(g, INK, 3 + b, 2 + y, 1, 1); }); return c; });

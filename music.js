@@ -3,6 +3,8 @@
 const SONGS = {
   title: { bpm: 134, duty: .25, drums: 'k.h.s.h.k.k.s.hs', bass: '0 0 12 0 7 0 12 7',
     chords: 'C G Am F C G F G F G Em Am F G C C', mel: ['G4 . G4 C5 - E5 G5 -', 'F5 - D5 - B4 - G4 -', 'A4 . A4 C5 - E5 A5 -', 'G5 F5 E5 F5 C5 - - -', 'G4 . G4 C5 - E5 G5 -', 'B5 - A5 G5 D5 - G5 -', 'A5 - G5 F5 A5 - C6 -', 'B5 - G5 - D5 - - .', 'C6 - - A5 F5 - A5 -', 'B5 - - G5 D5 - G5 -', 'G5 - E5 - B4 - E5 -', 'A5 - - - E5 - C5 -', 'F5 - A5 - C6 - A5 -', 'G5 - B5 - D6 - B5 -', 'C6 - G5 E5 G5 - C6 -', 'C6 - - - . . G4 G4'] },
+  ending: { bpm: 138, duty: .25, drums: 'k.hhs.h.k.khs.hs', bass: '0 0 12 0 7 7 12 7',
+    chords: 'C C F G Am F G G C Em F G F G C C', mel: ['C5 C5 C5 - G5 - E5 -', 'C5 - E5 G5 C6 - - -', 'A5 - A5 G5 F5 - A5 -', 'B5 - G5 - D6 - - -', 'C6 - B5 A5 E5 - A5 -', 'F5 - A5 C6 A5 - F5 -', 'G5 - A5 B5 D6 - B5 -', 'G5 - - - G5 A5 B5 -', 'C6 - C6 B5 C6 - G5 -', 'B5 - G5 - E5 - G5 -', 'A5 - C6 - F5 - A5 -', 'G5 A5 B5 G5 D6 - - -', 'C6 - A5 - F5 A5 C6 -', 'D6 - B5 - G5 B5 D6 -', 'E6 - D6 C6 G5 - C6 -', 'C6 - - - G5 - - .'] },
   map: { bpm: 120, duty: .5, drums: 'k.h.s.h.k.k.s.h.', bass: '0 . 0 . 7 . 5 7',
     chords: 'C Am F G C Am F G', mel: ['G4 C5 E5 C5 G5 - E5 -', 'A4 C5 E5 C5 A5 - G5 E5', 'F5 - A5 F5 C5 - F5 -', 'D5 E5 F5 D5 B4 - G4 -', 'G4 C5 E5 C5 G5 - C6 -', 'A5 - G5 E5 C5 - E5 -', 'F5 E5 D5 C5 A4 - C5 -', 'D5 - B4 - G4 A4 B4 -'] },
   battle: { bpm: 148, duty: .25, drums: 'k.h.s.h.k.k.s.hh', bass: '0 0 12 0 0 12 0 7',
@@ -85,6 +87,7 @@ const Sound = (() => {
     coin: () => seq('B5 E6', .07, .5, .18),
     heal: () => seq('C5 E5 G5 C6', .07, .25, .2),
     level: () => seq('C5 E5 G5 C6 . G5 C6 E6', .08, .25, .24),
+    boom: () => { tone(140, ac.currentTime, .25, .12, 'tri', sg, 40); hiss(ac.currentTime + .03, .35, .1, 1500, sg); },
     win: () => seq('G4 C5 E5 G5 . E5 G5 C6', .11, .25, .26),
     lose: () => seq('E5 D5 C5 B4 . A4 . E4', .17, .25, .24)
   };
