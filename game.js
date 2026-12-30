@@ -93,7 +93,8 @@ function toast(s) { $('toast').textContent = s; clearTimeout(toast.t); toast.t =
 const need = l => 50 + (l - 1) * 30;
 const open = r => r === 0 || S.prog[r - 1] >= 3;
 const known = q => (S.w[q.id] || [0])[0], seen = q => !!S.w[q.id];
-const weak = () => ALLQ.filter(q => seen(q) && known(q) < 2);
+const learned = () => ALLQ.filter(q => known(q) >= 1); // learned: the latest answer was right. The map, dictionary, ending and certificate all use this
+const weak = () => ALLQ.filter(q => seen(q) && known(q) < 1), textsDone = () => Object.keys(S.texts).length;
 function titleText() { $('bStart').textContent = S.n ? 'Verder spelen' : 'Start'; }
 function noteBtn(b) { b.innerHTML = icon('note', 2.5); b.classList.toggle('off', !S.vol); }
 const slider = id => `<label class="vol" for="${id}"><span>Muziek</span><output id="${id}O">${S.vol}%</output><input type="range" id="${id}" min="0" max="100" step="5" value="${S.vol}"></label>`;
@@ -109,7 +110,7 @@ function volume(on = $('vol').hidden) {
 
 function openMap() {
   go('map'); Sound.play('map');
-  const cur = Math.max(0, S.prog.findIndex(p => p < 3)), wn = ALLQ.filter(q => known(q) >= 2).length;
+  const cur = Math.max(0, S.prog.findIndex(p => p < 3)), wn = learned().length;
   $('map').innerHTML = `<div class="top"><h2>Kaart</h2><button class="go" id="mText">Teksten</button><button id="mNote" aria-label="Volume" aria-expanded="false"></button></div>
   <div class="info"><span>Niveau ${S.lvl}</span><span>${S.xp} van ${need(S.lvl)} xp</span><span>${icon('coin', 2)} ${S.coins}</span><span>${wn} van ${ALLQ.length} woorden geleerd</span>${S.prog[REGIONS.length - 1] >= 3 ? `<span>${icon('star', 2.5)} Woordenmeester</span><button class="go" id="mCard">Certificaat</button><button id="mEnd">Bekijk het einde</button>` : ''}</div>
   ${REGIONS.map((r, i) => `<button class="land" data-r="${i}" ${open(i) ? '' : 'disabled'}><canvas></canvas>
@@ -122,7 +123,7 @@ function openMap() {
   if ($('mCard')) $('mCard').onclick = () => { Sound.fx('click'); openCard(); };
   if ($('mEnd')) $('mEnd').onclick = () => { Sound.fx('click'); startEnd(); };
   $('mText').onclick = () => { Sound.fx('click'); openTexts(); }; $('mShop').onclick = openShop; $('mBook').onclick = () => openBook('all'); $('mHelp').onclick = openHelp;
-  $('mTrain').onclick = () => { if (weak().length < 3) return toast('Speel eerst een gevecht'); fight(pick(REGIONS.map((q, i) => i).filter(open)), true); };
+  $('mTrain').onclick = () => { if (ALLQ.filter(seen).length < 3) return toast('Speel eerst een gevecht'); fight(pick(REGIONS.map((q, i) => i).filter(open)), true); };
   paintMap();
   const el = $('map').querySelectorAll('.land')[cur]; if (el && cur > 1) el.scrollIntoView({ block: 'center' });
 }
@@ -208,7 +209,7 @@ function openItems() {
   $('page').querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { const s = SHOP[b.dataset.i]; if (S.coins < s.p) return; S.coins -= s.p; S[s.k]++; Sound.fx('coin'); keep(); openItems(); }; }); shopTabs();
 }
 function openBook(f) {
-  const all = ALLQ.filter(seen), list = f === 'weak' ? weak() : f === 'ok' ? all.filter(q => known(q) >= 2) : all;
+  const all = ALLQ.filter(seen), list = f === 'weak' ? weak() : f === 'ok' ? learned() : all;
   const fb = (k, t, n) => `<button data-f="${k}" aria-pressed="${f === k}">${t} (${n})</button>`;
   page(head('Woordenboek') + `<div class="filters">${fb('all', 'Alles', all.length)}${fb('weak', 'Nog oefenen', weak().length)}${fb('ok', 'Geleerd', all.length - weak().length)}</div>` +
     (list.length ? list.map(q => `<div class="box word"><h3><span>${esc(q.w[0].nl)} <em>${esc(q.w[0].en)}</em></span><span role="img" aria-label="${Math.min(3, known(q))} van 3 sterren">${[0, 1, 2].map(k => icon(known(q) > k ? 'star' : 'star0', 2)).join(' ')}</span></h3><p lang="nl">${filled(q)}</p><p><em lang="en">${esc(q.en)}</em></p></div>`).join('')
@@ -239,9 +240,9 @@ function startEnd() {
 function caption(s) { if (EN.cap !== s) { EN.cap = s; $('endCap').textContent = s; } }
 function finale() {
   if (!EN || EN.part === 3) return; EN.part = 3; EN.t = 0; EN.tiles = []; $('endSkip').hidden = true; caption('Gefeliciteerd!'); Sound.fx('level');
-  const wn = ALLQ.filter(q => known(q) >= 2).length, tx = Object.values(S.texts).filter(v => v >= 7).length;
+  const wn = learned().length, tx = textsDone();
   $('endBox').innerHTML = `<h2>Jij bent nu Woordenmeester!</h2>
-    <p class="nums"><span><b>${wn}</b> woorden geleerd</span><span><b>${tx}</b> van ${TEXTS.length} teksten perfect</span><span><b>${S.lvl}</b> niveau</span></p>
+    <p class="nums"><span><b>${wn}</b> woorden geleerd</span><span><b>${tx}</b> van ${TEXTS.length} teksten gelezen</span><span><b>${S.lvl}</b> niveau</span></p>
     ${EN.gift ? `<p class="gift">${icon('coin', 3)} 200 munten en de <b>Heldencape</b></p>` : ''}<div class="acts"><button class="go" id="eCard">Maak je certificaat</button><button id="eAgain">Nog een keer</button><button id="eMap">Kaart</button></div>`;
   $('eCard').onclick = () => { Sound.fx('click'); EN = null; openCard(); };
   EN.wait = calm ? 0 : 6; $('endBox').hidden = !calm; $('eMap').onclick = () => { Sound.fx('click'); EN = null; openMap(); }; $('eAgain').onclick = () => { Sound.fx('click'); startEnd(); };
@@ -289,11 +290,15 @@ function paintEnd(dt) {
 }
 
 /* ---------- the certificate: a collectible card, 1080 x 1512, drawn on a canvas ---------- */
-let saver = null; if (window.claude && claude.use) claude.use('downloads').then(d => { saver = d; if ($('cSave')) $('cSave').hidden = !d; }).catch(() => {});
+let saver = null;
+if (!window.claude) saver = { save: async ({ filename, data }) => { // on an ordinary website: a normal download
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+} };
+else if (claude.use) claude.use('downloads').then(d => { saver = d; if ($('cSave')) $('cSave').hidden = !d; }).catch(() => {});
 const MONTHS = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
 function cardStats() {
   const r = Object.values(S.w), all = r.reduce((a, x) => a + (x[1] || 0), 0), bad = r.reduce((a, x) => a + (x[2] || 0), 0);
-  return [[ALLQ.filter(q => known(q) >= 2).length, 'woorden'], [S.lvl, 'niveau'], [(all ? Math.round(100 * (all - bad) / all) : 100) + '%', 'raak'], [Object.values(S.texts).filter(v => v >= 7).length + '/' + TEXTS.length, 'teksten']];
+  return [[learned().length, 'woorden'], [S.lvl, 'niveau'], [(all ? Math.round(100 * (all - bad) / all) : 100) + '%', 'raak'], [textsDone() + '/' + TEXTS.length, 'teksten']];
 }
 function medal(g, x, y) { // x,y as for the accessories: the top left of Milo's head
   for (const [o, c] of [[-1, INK], [4, INK], [0, '#e5484d'], [1, '#fff'], [2, '#3f7fc4']]) for (let i = 0; i < 7; i++) { R(g, c, x - 1 + o + i * .45, y + 10 + i, 1, 1); R(g, c, x + 9 - o - i * .45, y + 10 + i, 1, 1); }
@@ -545,7 +550,7 @@ function result(won) {
   const more = won ? (opened ? r + 1 : r) : r;
   page(`<div class="big"><canvas id="rc" width="48" height="48"></canvas><h2>${h}</h2></div><p class="lead big">${p}</p><div class="box big"><p>${b.right} van ${b.total} zinnen goed</p><p>${icon('coin', 3)} ${b.coins + bonus} munten verdiend</p></div><div class="acts"><button id="rMap">Kaart</button><button class="go" id="rGo">${won ? 'Volgend gevecht' : 'Opnieuw proberen'}</button></div>`);
   const loop = () => { const c = $('rc'); if (!c || view !== 'page') return; const x = c.getContext('2d'); x.clearRect(0, 0, 48, 48); drawCat(x, 0, 48, clock, won); requestAnimationFrame(loop); }; loop();
-  $('rMap').onclick = () => { Sound.fx('click'); openMap(); }; $('rGo').onclick = () => { Sound.fx('click'); fight(more, b.train && weak().length > 2); };
+  $('rMap').onclick = () => { Sound.fx('click'); openMap(); }; $('rGo').onclick = () => { Sound.fx('click'); fight(more, b.train); };
   setTimeout(() => { if (view === 'page' && $('rc')) Sound.play('map'); }, 1800);
 }
 
