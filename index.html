@@ -64,7 +64,6 @@ button:disabled{opacity:.55;cursor:default}
       <button class="go" id="bStart">Start</button>
       <button id="bHelp">Uitleg</button>
     </div>
-    <div id="tipT"></div>
     <p id="by" lang="en">© 2026 Paeng. All rights reserved.</p>
   </section>
 
@@ -1951,7 +1950,6 @@ cv.addEventListener('pointerup', e => { if (B && B.aim) { const m = mouth(), x =
 cv.addEventListener('pointercancel', () => { if (B) B.aim = null; });
 addEventListener('keydown', e => { if (e.key === 'Escape') volume(false); if (e.target.tagName !== 'INPUT' && $('vol').hidden && B && B.state === 'ask' && e.key >= '1' && e.key <= '4' && !e.repeat) fire(B.bubs[e.key - 1]); });
 $('title').classList.remove('wait'); // an older index.html still has the old first page; skip it
-$('tipT').innerHTML = tip('Geef een fooi');
 $('bStart').onclick = () => { Sound.init(); Sound.fx('click'); S.lv ? openMap() : openLevels(); };
 $('bHelp').onclick = () => { Sound.init(); Sound.fx('click'); openHelp(); };
 $('bSay').innerHTML = icon('ear', 3); $('bSay').setAttribute('aria-label', 'Luister'); $('bNext').onclick = onward; $('bSay').onclick = () => say(plain(B.q));
