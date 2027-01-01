@@ -64,6 +64,7 @@ button:disabled{opacity:.55;cursor:default}
       <button class="go" id="bStart">Start</button>
       <button id="bHelp">Uitleg</button>
     </div>
+    <div id="tipT"></div>
     <p id="by" lang="en">© 2026 Paeng. All rights reserved.</p>
   </section>
 
@@ -181,6 +182,8 @@ button:disabled{opacity:.55;cursor:default}
 #bank #tGo{display:block;width:fit-content;min-width:170px;margin:0 auto;background:#8fe0a8}
 #gloss2{list-style:none;margin:10px 0 0;padding:0;font-size:calc(25px/var(--z,1));line-height:1.25;color:#4b465c}#gloss2 b{font-weight:400;color:var(--ink)}
 summary{cursor:pointer;min-height:32px}
+.tip{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;background:var(--paw);color:var(--ink);font:400 calc(21px/var(--z,1))/1 var(--pixel);text-decoration:none;border:4px solid var(--ink)}.tip:active{transform:translateY(2px)}.tip:focus-visible{outline:3px solid var(--eye);outline-offset:2px}.tip img{flex:none;image-rendering:pixelated}.tips{text-align:center}.tips h3{margin:0 0 6px}.tips p{margin:0 0 14px}.tips .tip{background:var(--eye)}
+@media(max-height:760px){#title{gap:8px;padding-top:14px;padding-bottom:12px}#title .row{gap:8px}#title .row::before{height:96px}}
 .credit{font-size:20px;color:#c9c3d8}.credit a{color:var(--eye)}
 </style>
   <section id="end" hidden>
@@ -1112,6 +1115,7 @@ const ICONS = {
   book: 'kkkkkkkk.|kbbkwwwwk|kbbkwggwk|kbbkwwwwk|kbbkwggwk|kbbkwwwwk|kbbkkkkkk|kkkkkkkk.',
   note: '...kkkkk|...kkkkk|...k...k|...k...k|...k...k|.kkk.kkk|kkkkkkkk|.kk..kk.',
   ear: '...k....|..kk..k.|kkkk...k|kkkk.k.k|kkkk.k.k|kkkk...k|..kk..k.|...k....',
+  cup: '..g..g...|.g..g....|kkkkkkk..|kwrwrwkk.|kwrrrwk.k|kwwrwwk.k|kwwwwwkk.|.kwwwk...|..kkk....',
   star: '...k...|..kyk..|kkyyykk|kyyyyyk|.kyyyk.|.kykyk.|.kk.kk.',
   star0: '...k...|..kgk..|kkgggkk|kgggggk|.kgggk.|.kgkgk.|.kk.kk.',
   lock: '..kkkk..|.k....k.|.k....k.|kkkkkkkk|kyyyyyyk|kyykkyyk|kyykkyyk|kkkkkkkk',
@@ -1402,6 +1406,8 @@ const known = q => (S.w[q.id] || [0])[0], seen = q => !!S.w[q.id];
 const learned = () => ALLQ.filter(q => known(q) >= 1); // learned: the latest answer was right. The map, dictionary, ending and certificate all use this
 const toLearn = i => REGIONS[i].q.filter(q => known(q) < 1).length, leftText = i => { const n = toLearn(i); return `Nog ${n} ${n === 1 ? 'woord' : 'woorden'} te leren`; };
 const weak = () => ALLQ.filter(q => seen(q) && known(q) < 1), textsDone = () => Object.keys(lev().texts).length;
+// Tips for the maker, on Ko-fi
+const KOFI = 'https://ko-fi.com/puppadaa', tip = t => `<a class="tip" href="${KOFI}" target="_blank" rel="noopener">${icon('cup', 3)}<span>${t}</span></a>`;
 // A certificate needs every fight won and every text of the level finished
 const fightsDone = v => v.prog[9] >= 3, textsOf = v => Object.keys(v.texts).length, complete = (v = lev()) => fightsDone(v) && textsOf(v) >= 10;
 const textsLeft = () => { const n = TEXTS.length - textsDone(); return n === 1 ? 'nog 1 tekst' : `nog ${n} teksten`; };
@@ -1566,9 +1572,11 @@ function openBook(f) {
 const HELP = {
   nl: { t: 'Uitleg', other: 'English', steps: ['Kies je niveau: A0, A1, A2 of B1. Bovenaan de kaart kun je altijd wisselen.', 'Lees de zin en bedenk welk woord in het lege vak past.', 'Tik op de bubbel met dat woord. Je kunt ook slepen om te richten en dan loslaten.', 'Is het woord goed? Dan verliest het monster kracht. Is het fout? Dan verlies je een hart.', 'Heb je drie woorden op rij goed? Dan is je worp kritiek en doet hij extra schade. Wapens uit de winkel hebben hun eigen kracht.', 'Win drie gevechten om de volgende plaats te openen. Het derde gevecht is tegen de eindbaas.', 'Win alle gevechten en lees alle teksten van een niveau. Dan krijg je het certificaat.'],
     more: 'Na elke worp zie je wat alle vier de woorden betekenen. Woorden die je fout hebt, komen sneller terug. Speel je op een computer? Druk dan op 1, 2, 3 of 4.', fast: 'Spannende modus', fastD: 'Je hebt 15 seconden per zin en krijgt dubbele munten.', fx: 'Geluidseffecten', on: 'Aan', off: 'Uit',
+    tipH: 'Vind je het spel leuk?', tipP: 'Het is gratis. Met een kleine fooi help je mij om het gratis te houden en meer te maken.', tipB: 'Geef een fooi',
     credit: 'Kat: Tuxedo Cat (Free) van Carysaurus, met extra kleuren voor dit spel. Letter: Jersey 25 van Sarah Cadigan-Fried. Alle andere tekeningen en de muziek zijn voor dit spel gemaakt.' },
   en: { t: 'How to play', other: 'Nederlands', steps: ['Choose your level: A0, A1, A2 or B1. You can always switch at the top of the map.', 'Read the sentence and work out which word fits the empty box.', 'Tap the bubble with that word. You can also drag to aim and then let go.', 'Is the word right? Then the monster loses strength. Is it wrong? Then you lose a heart.', 'Three right words in a row? Then your throw is critical and does extra damage. Weapons from the shop have their own powers.', 'Win three fights to open the next place. The third fight is against the boss.', 'Win all the fights and read all the texts of a level. Then you get the certificate.'],
     more: 'After every throw you see what all four words mean. Words you get wrong come back sooner. Playing on a computer? Press 1, 2, 3 or 4.', fast: 'Timed mode', fastD: 'You have 15 seconds per sentence and earn double coins.', fx: 'Sound effects', on: 'On', off: 'Off',
+    tipH: 'Do you like the game?', tipP: 'It is free. A small tip helps me keep it free and make more.', tipB: 'Leave a tip',
     credit: 'Cat: Tuxedo Cat (Free) by Carysaurus, with extra colours for this game. Font: Jersey 25 by Sarah Cadigan-Fried. All other art and the music were made for this game.' }
 };
 function openHelp(lang = 'nl', back = view === 'title' ? () => go('title') : openMap) {
@@ -1578,6 +1586,7 @@ function openHelp(lang = 'nl', back = view === 'title' ? () => go('title') : ope
   <div class="box item"><span>${icon('star', 5)}</span><div><h3>${H.fast}</h3><p>${H.fastD}</p></div><button id="oFast" aria-pressed="${S.fast}">${word(S.fast)}</button></div>
   <div class="box">${slider('oV')}</div>
   <div class="box item"><span>${icon('ear', 4)}</span><div><h3>${H.fx}</h3></div><button id="oSfx" aria-pressed="${S.sfx}">${word(S.sfx)}</button></div>
+  <div class="box tips"><h3>${H.tipH}</h3><p>${H.tipP}</p>${tip(H.tipB)}</div>
   <p class="credit">${H.credit}</p></div>`, back);
   if (lang === 'en') { $('pBack').textContent = 'Back'; $('page').querySelector('.vol span').textContent = 'Music'; }
   $('oLang').onclick = () => { Sound.fx('click'); openHelp(other, back); };
@@ -1718,7 +1727,8 @@ async function openCard() {
     <div class="filters fmt"><button id="fCard" aria-pressed="true">Kaart</button><button id="fStory" aria-pressed="false">Instagram Story</button></div>
     <div id="cWrap"><img id="cImg" alt=""></div><p id="cMsg" role="status"></p>
     <div class="acts"><button class="go" id="cSave" ${saver ? '' : 'hidden'}>Bewaar foto</button></div>
-    <p class="lead hint">Lukt bewaren niet? Houd de kaart ingedrukt of maak een screenshot.</p>`);
+    <p class="lead hint">Lukt bewaren niet? Houd de kaart ingedrukt of maak een screenshot.</p>
+    <div class="box tips"><h3>Vind je het spel leuk?</h3><p>Het is gratis. Met een kleine fooi help je mij om het gratis te houden en meer te maken.</p>${tip('Geef een fooi')}</div>`);
   const inp = $('cName'), msg = s => { if ($('cMsg')) $('cMsg').textContent = s; }; inp.value = S.name;
   let card, blob, job = 0; let story = false; const file = () => `woordenkat-${story ? 'story' : 'certificaat'}-${LV}.png`;
   const format = on => { Sound.fx('click'); story = on; blob = null; $('fCard').setAttribute('aria-pressed', !on); $('fStory').setAttribute('aria-pressed', on); $('cWrap').classList.toggle('story', on); render(); };
@@ -1941,6 +1951,7 @@ cv.addEventListener('pointerup', e => { if (B && B.aim) { const m = mouth(), x =
 cv.addEventListener('pointercancel', () => { if (B) B.aim = null; });
 addEventListener('keydown', e => { if (e.key === 'Escape') volume(false); if (e.target.tagName !== 'INPUT' && $('vol').hidden && B && B.state === 'ask' && e.key >= '1' && e.key <= '4' && !e.repeat) fire(B.bubs[e.key - 1]); });
 $('title').classList.remove('wait'); // an older index.html still has the old first page; skip it
+$('tipT').innerHTML = tip('Geef een fooi');
 $('bStart').onclick = () => { Sound.init(); Sound.fx('click'); S.lv ? openMap() : openLevels(); };
 $('bHelp').onclick = () => { Sound.init(); Sound.fx('click'); openHelp(); };
 $('bSay').innerHTML = icon('ear', 3); $('bSay').setAttribute('aria-label', 'Luister'); $('bNext').onclick = onward; $('bSay').onclick = () => say(plain(B.q));
